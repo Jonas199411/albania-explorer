@@ -1,4 +1,4 @@
-const CACHE='albania-explorer-shell-v42';
+const CACHE='albania-explorer-shell-v43';
 const ASSETS=['./index.html','./sync.js','./documents.js','./manifest.webmanifest','./icon-192.png','./icon-512.png','./riviera.svg','./town.svg','./mountain.svg','./albania-riviera.webp'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('albania-explorer-shell-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
