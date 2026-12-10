@@ -1,0 +1,10 @@
+(()=>{
+const bucket='/object/travel-documents/';
+let busy=false;
+const encode=f=>Array.from(new TextEncoder().encode(JSON.stringify([f.id,f.name,f.cat,f.day]))).map(x=>x.toString(16).padStart(2,'0')).join('');
+const decode=s=>JSON.parse(new TextDecoder().decode(Uint8Array.from(s.match(/../g),x=>parseInt(x,16))));
+async function list(){let out=[],offset=0;while(true){const r=await travelStorage('/object/list/travel-documents',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prefix:'',limit:100,offset,sortBy:{column:'name',order:'asc'}})});const rows=await r.json();out.push(...rows);if(rows.length<100)return out;offset+=rows.length;}}
+async function run(fn){if(busy)return;busy=true;try{await fn();}catch(e){statusDoc(e.message+' – lokale Dateien bleiben erhalten.');}finally{busy=false;}}
+window.shareDocs=()=>run(async()=>{if(!confirm('Alle lokal gespeicherten Dokumente mit den freigegebenen Reise-Mitgliedern teilen?'))return;const names=new Set((await list()).map(x=>x.name));let n=0,skip=0;for(const f of await docOp('readonly',s=>s.getAll())){const name=encode(f);if(name.length>900||f.blob.size>20*1024*1024){skip++;continue;}if(names.has(name))continue;await travelStorage(bucket+name,{method:'POST',headers:{'Content-Type':f.blob.type||'application/octet-stream','x-upsert':'false'},body:f.blob});n++;}statusDoc(n+' geteilt, '+skip+' zu groß oder Dateiname zu lang.');});
+window.pullDocs=()=>run(async()=>{const local=new Set((await docOp('readonly',s=>s.getAll())).map(f=>f.id));let n=0;for(const row of await list()){let meta;try{meta=decode(row.name);if(!Array.isArray(meta)||meta.length!==4||!meta.every(x=>typeof x==='string')||!categories.includes(meta[2]))continue;}catch{continue;}const [id,name,cat,day]=meta;if(local.has(id))continue;const r=await travelStorage('/object/authenticated/travel-documents/'+row.name);const blob=await r.blob();if(!(blob.type==='application/pdf'||blob.type.startsWith('image/')))continue;await docOp('readwrite',s=>s.put({id,name,cat,day,blob}));n++;}await refreshDocs();statusDoc(n+' gemeinsame Dateien offline gespeichert.');});
+})();
