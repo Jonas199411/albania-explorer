@@ -1,5 +1,5 @@
-const CACHE='albania-explorer-shell-v59';
-const ASSETS=['./index.html','./sync.js?v=59','./documents.js','./manifest.webmanifest','./icon-192.png','./icon-512.png','./riviera.svg','./town.svg','./mountain.svg','./albania-riviera.webp','./bovilla.webp','./berat.webp','./benja.webp','./porto-palermo.webp','./stay-tirana.webp','./stay-berat.webp','./stay-himare.webp','./stay-gjirokaster.webp','./stay-valias.webp'];
+const CACHE='albania-explorer-shell-v701';
+const ASSETS=['./index.html','./sync.js?v=701','./documents.js','./manifest.webmanifest','./icon-192.png','./icon-512.png','./riviera.svg','./town.svg','./mountain.svg','./albania-riviera.webp','./bovilla.webp','./berat.webp','./benja.webp','./porto-palermo.webp','./stay-tirana.webp','./stay-berat.webp','./stay-himare.webp','./stay-gjirokaster.webp','./stay-valias.webp'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('albania-explorer-shell-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET'||new URL(r.url).origin!==self.location.origin)return;if(r.mode==='navigate'){e.respondWith(fetch(r).catch(()=>caches.open(CACHE).then(c=>c.match('./index.html'))));return;}if(ASSETS.some(a=>new URL(a,self.location.href).href===r.url))e.respondWith(caches.open(CACHE).then(c=>c.match(r)).then(v=>v||fetch(r)));});
